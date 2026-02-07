@@ -1,417 +1,325 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Valentine ❤️</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Valentine ❤️</title>
 
-  <style>
-    :root{
-      --bg1:#ffe6f0;
-      --bg2:#fff3f8;
-      --card:#ffffffcc;
-      --text:#1f1f1f;
-    }
+<style>
+  body{
+    margin:0;
+    text-align:center;
+    font-family:Arial, sans-serif;
+    background:#ffe6f0;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
 
-    body{
-      margin:0;
-      font-family: Arial, sans-serif;
-      color:var(--text);
-      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
-      overflow-x:hidden;
-      min-height:100vh;
-    }
+  /* Inimioare pe tot ecranul */
+  #hearts{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+  }
 
-    /* Hearts canvas */
-    #hearts{
-      position:fixed;
-      inset:0;
-      pointer-events:none;
-      z-index:0;
-    }
+  .wrap{
+    position:relative;
+    z-index:1;
+    padding:110px 12px 60px;
+  }
 
-    .wrap{
-      position:relative;
-      z-index:1;
-      display:flex;
-      justify-content:center;
-      padding:28px 12px 60px;
-    }
+  .card{
+    width:min(860px, 96vw);
+    margin:0 auto;
+    background:rgba(255,255,255,.85);
+    border-radius:22px;
+    padding:22px;
+    box-shadow:0 16px 40px rgba(0,0,0,.12);
+  }
 
-    .card{
-      width:min(820px, 96vw);
-      background:var(--card);
-      backdrop-filter: blur(8px);
-      border-radius:24px;
-      padding:22px;
-      box-shadow: 0 16px 40px rgba(0,0,0,.12);
-      text-align:center;
-    }
+  h1{ margin:6px 0 14px; font-size:clamp(26px,4vw,44px); }
+  h2{ margin:18px 0 10px; font-size:clamp(18px,3vw,26px); }
 
-    h1{
-      margin:6px 0 12px;
-      font-size: clamp(26px, 4vw, 44px);
-      letter-spacing:.2px;
-    }
+  button{
+    padding:16px 26px;
+    font-size:20px;
+    margin:10px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    box-shadow:0 10px 22px rgba(0,0,0,.12);
+  }
 
-    h2{
-      margin:18px 0 10px;
-      font-size: clamp(18px, 3vw, 26px);
-    }
+  .yes{
+    background:#ff3b7a;
+    color:#fff;
+    font-weight:700;
+  }
+  .soft{ background:#fff; }
 
-    .hero{
-      margin:12px auto 18px;
-      width:100%;
-      border-radius:20px;
-      overflow:hidden;
-    }
-    .hero img{
-      width:100%;
-      height: clamp(220px, 40vw, 380px);
-      object-fit:cover;
-      display:block;
-    }
+  /* NO fuge */
+  #no{
+    position:absolute;
+  }
 
-    .btnrow{
-      display:flex;
-      gap:12px;
-      justify-content:center;
-      flex-wrap:wrap;
-      margin-top:10px;
-      position:relative;
-      min-height:70px; /* place for NO */
-    }
+  .btnrow{
+    position:relative;
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:wrap;
+    min-height:70px;
+  }
 
-    button{
-      padding:14px 22px;
-      font-size:18px;
-      border-radius:14px;
-      border:none;
-      cursor:pointer;
-      box-shadow: 0 10px 22px rgba(0,0,0,.12);
-      transition: transform .12s ease;
-      user-select:none;
-    }
-    button:active{ transform: scale(.98); }
+  .hidden{ display:none; }
 
-    .yes{
-      background:#ff3b7a;
-      color:white;
-      font-weight:700;
-    }
-    .soft{
-      background:#ffffff;
-    }
+  /* Cover apare doar după YES (opțional) */
+  .hero{
+    margin:14px auto 10px;
+    width:100%;
+    border-radius:18px;
+    overflow:hidden;
+  }
+  .hero img{
+    width:100%;
+    height:clamp(220px,40vw,360px);
+    object-fit:cover;
+    display:block;
+  }
 
-    /* NO that runs */
-    #noBtn{
-      position:absolute;
-      left:50%;
-      transform:translateX(140px);
-      top:0px;
-      background:#ffffff;
-    }
+  /* Secțiuni */
+  .section{
+    margin-top:16px;
+    background:#fff;
+    border-radius:18px;
+    padding:16px;
+    text-align:left;
+    box-shadow:0 10px 22px rgba(0,0,0,.08);
+  }
+  .section p{
+    font-size:18px;
+    line-height:1.45;
+    margin:8px 0 0;
+  }
 
-    .hidden{ display:none; }
+  /* Galerie */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));
+    gap:12px;
+    margin-top:12px;
+  }
+  .grid img{
+    width:100%;
+    height:200px;
+    object-fit:cover;
+    border-radius:16px;
+    cursor:pointer;
+    transition:transform .12s ease;
+  }
+  .grid img:hover{ transform:scale(1.02); }
 
-    .menu{
-      margin-top:18px;
-      display:flex;
-      gap:12px;
-      justify-content:center;
-      flex-wrap:wrap;
-    }
-
-    .section{
-      margin-top:16px;
-      background:#ffffff;
-      border-radius:18px;
-      padding:16px;
-      box-shadow: 0 10px 22px rgba(0,0,0,.08);
-      text-align:left;
-    }
-
-    .section p{
-      font-size:18px;
-      line-height:1.45;
-      margin:8px 0 0;
-    }
-
-    /* Gallery */
-    .grid{
-      display:grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap:12px;
-      margin-top:12px;
-    }
-    .grid img{
-      width:100%;
-      height:200px;
-      object-fit:cover;
-      border-radius:16px;
-      cursor:pointer;
-      transition: transform .12s ease;
-    }
-    .grid img:hover{ transform: scale(1.02); }
-
-    /* Modal */
-    #modal{
-      position:fixed;
-      inset:0;
-      background: rgba(0,0,0,.65);
-      display:none;
-      align-items:center;
-      justify-content:center;
-      z-index:5;
-      padding:16px;
-    }
-    #modal img{
-      max-width:min(980px, 96vw);
-      max-height:90vh;
-      border-radius:18px;
-      box-shadow: 0 20px 60px rgba(0,0,0,.35);
-    }
-
-    /* Final banner */
-    .yay{
-      margin-top:14px;
-      padding:14px 16px;
-      border-radius:16px;
-      background: linear-gradient(90deg, #ff3b7a, #ff7aa6);
-      color:white;
-      font-weight:800;
-      font-size:20px;
-      box-shadow: 0 12px 26px rgba(255,59,122,.35);
-    }
-
-    .tiny{
-      opacity:.75;
-      font-size:14px;
-      margin-top:8px;
-    }
-  </style>
+  /* Modal pentru poze */
+  #modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.65);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:5;
+    padding:16px;
+  }
+  #modal img{
+    max-width:min(980px, 96vw);
+    max-height:90vh;
+    border-radius:18px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+  }
+</style>
 </head>
 
 <body>
-  <canvas id="hearts"></canvas>
+<canvas id="hearts"></canvas>
 
-  <div class="wrap">
-    <div class="card">
-      <h1 id="title">Will you be my Valentine? ❤️</h1>
+<div class="wrap">
+  <div class="card">
 
-      <!-- Hidden cover until YES (so first screen is only question) -->
-      <div class="hero hidden" id="heroCover">
-        <img src="cover.jpg" alt="Cover photo">
-      </div>
+    <h1>Will you be my Valentine? ❤️</h1>
 
-      <!-- Question buttons -->
-      <div class="btnrow" id="qRow">
-        <button class="yes" id="yesBtn">YES</button>
-        <button id="noBtn">NO</button>
-      </div>
-
-      <!-- Optional banner after YES -->
-      <div id="yay" class="yay hidden">Yay!! I love you so much ❤️✨</div>
-
-      <!-- Menu appears only after YES -->
-      <div id="menu" class="menu hidden">
-        <button class="soft" data-target="msg">💌 Message for you</button>
-        <button class="soft" data-target="mem">📸 Our memories</button>
-        <button class="soft" data-target="gift">🎁 Your gift</button>
-      </div>
-
-      <!-- Sections -->
-      <div id="msg" class="section hidden">
-        <h2>For you 💌</h2>
-        <p>
-          De Ziua Îndrăgostiților vreau să-ți spun cât de mult însemni pentru mine.<br><br>
-          Ești motivul pentru care fiecare zi devine mai frumoasă, mai caldă și mai plină de sens. Zâmbetul tău îmi aduce liniște, iar prezența ta îmi dă puterea să cred că cele mai frumoase lucruri din viață se întâmplă atunci când două suflete se întâlnesc la momentul potrivit.<br><br>
-          Îți mulțumesc pentru fiecare clipă petrecută împreună, pentru grija, răbdarea și dragostea pe care mi le oferi. Îmi doresc ca fiecare Valentine’s Day să ne găsească împreună, ținându-ne de mână și construind amintiri care vor rămâne pentru totdeauna.<br><br>
-          Te iubesc și astăzi, și mâine, și în toate zilele care vor urma.<br>
-          La mulți ani nouă, iubirea mea! ❤️
-        </p>
-      </div>
-
-      <div id="mem" class="section hidden">
-        <h2>Our memories 📸</h2>
-        <p>Tap on a photo to view it bigger ❤️</p>
-        <div class="grid" id="gallery">
-          <img src="mem1.jpg" alt="Memory 1">
-          <img src="mem2.jpg" alt="Memory 2">
-          <img src="mem3.jpg" alt="Memory 3">
-          <!-- Add more if you want: mem4.jpg etc -->
-        </div>
-      </div>
-
-      <div id="gift" class="section hidden">
-        <h2>Your gift 🎁</h2>
-        <img src="gift.jpg" alt="Gift" style="width:100%;border-radius:16px;max-height:360px;object-fit:cover;">
-        <p style="margin-top:10px;">Open it when we meet 😌❤️</p>
-      </div>
-
-      <!-- Music: plays after YES -->
-      <audio id="music" src="music.mp3" preload="auto" loop></audio>
-      <div class="tiny">Muzica pornește când apasă YES.</div>
+    <!-- Butoane inițiale -->
+    <div class="btnrow" id="btnrow">
+      <button class="yes" id="yesBtn">YES</button>
+      <button id="no" onmouseover="move()">NO</button>
     </div>
+
+    <!-- Cover (apare după YES) -->
+    <div class="hero hidden" id="heroCover">
+      <img src="cover.jpg" alt="cover">
+    </div>
+
+    <!-- Meniu (apare după YES) -->
+    <div id="menu" class="hidden">
+      <h2>Choose ❤️</h2>
+      <button class="soft" onclick="showSection('msg')">💌 Message</button>
+      <button class="soft" onclick="showSection('mem')">📸 Memories</button>
+      <button class="soft" onclick="showSection('gift')">🎁 Gift</button>
+    </div>
+
+    <!-- Message -->
+    <div id="msg" class="section hidden">
+      <h2>For you 💌</h2>
+      <p>
+        De Ziua Îndrăgostiților vreau să-ți spun cât de mult însemni pentru mine.<br><br>
+        Ești motivul pentru care fiecare zi devine mai frumoasă, mai caldă și mai plină de sens. Zâmbetul tău îmi aduce liniște, iar prezența ta îmi dă puterea să cred că cele mai frumoase lucruri din viață se întâmplă atunci când două suflete se întâlnesc la momentul potrivit.<br><br>
+        Îți mulțumesc pentru fiecare clipă petrecută împreună, pentru grija, răbdarea și dragostea pe care mi le oferi. Îmi doresc ca fiecare Valentine’s Day să ne găsească împreună, ținându-ne de mână și construind amintiri care vor rămâne pentru totdeauna.<br><br>
+        Te iubesc și astăzi, și mâine, și în toate zilele care vor urma.<br>
+        La mulți ani nouă, iubirea mea! ❤️
+      </p>
+    </div>
+
+    <!-- Memories -->
+    <div id="mem" class="section hidden">
+      <h2>Our memories 📸</h2>
+      <p>Apasă pe o poză ca să se mărească ❤️</p>
+      <div class="grid" id="gallery">
+        <img src="mem1.jpg" alt="mem1">
+        <img src="mem2.jpg" alt="mem2">
+        <img src="mem3.jpg" alt="mem3">
+      </div>
+    </div>
+
+    <!-- Gift -->
+    <div id="gift" class="section hidden">
+      <h2>Your gift 🎁</h2>
+      <img src="gift.jpg" alt="gift" style="width:100%;border-radius:16px;max-height:360px;object-fit:cover;">
+      <p style="margin-top:10px;">Open it when we meet 😌❤️</p>
+    </div>
+
+    <!-- Music (pornește după YES) -->
+    <audio id="music" src="music.mp3" preload="auto" loop></audio>
+
   </div>
+</div>
 
-  <!-- Image modal -->
-  <div id="modal">
-    <img id="modalImg" src="" alt="Big memory">
-  </div>
+<!-- Modal -->
+<div id="modal">
+  <img id="modalImg" src="" alt="big">
+</div>
 
-  <script>
-    /* ========= NO button runs away ========= */
-    const noBtn = document.getElementById("noBtn");
-    const qRow  = document.getElementById("qRow");
+<script>
+/* NO fuge */
+function move(){
+  let x = Math.random() * window.innerWidth * 0.75;
+  let y = Math.random() * window.innerHeight * 0.55;
+  let btn = document.getElementById("no");
+  btn.style.left = x + "px";
+  btn.style.top = y + "px";
+}
 
-    function moveNo(){
-      const pad = 10;
-      const rect = qRow.getBoundingClientRect();
-      const btnRect = noBtn.getBoundingClientRect();
+/* Arată secțiuni */
+function showSection(id){
+  ["msg","mem","gift"].forEach(s => document.getElementById(s).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.getElementById(id).scrollIntoView({behavior:"smooth", block:"start"});
+}
 
-      const maxX = rect.width - btnRect.width - pad;
-      const maxY = rect.height - btnRect.height - pad;
+/* YES: arată meniul + cover + pornește muzica */
+document.getElementById("yesBtn").addEventListener("click", async () => {
+  document.getElementById("menu").classList.remove("hidden");
+  document.getElementById("heroCover").classList.remove("hidden");
+  document.getElementById("no").classList.add("hidden"); // ascunde NO
 
-      const x = Math.random() * Math.max(maxX, 0);
-      const y = Math.random() * Math.max(maxY, 0);
+  // muzica pornește după click (altfel browser blochează)
+  const music = document.getElementById("music");
+  try { await music.play(); } catch(e) {}
+});
 
-      noBtn.style.left = x + "px";
-      noBtn.style.top  = y + "px";
-      noBtn.style.transform = "none";
-    }
+/* Modal poze */
+const modal = document.getElementById("modal");
+const modalImg = document.getElementById("modalImg");
+document.getElementById("gallery").addEventListener("click", (e)=>{
+  const img = e.target.closest("img");
+  if(!img) return;
+  modalImg.src = img.src;
+  modal.style.display = "flex";
+});
+modal.addEventListener("click", ()=> modal.style.display="none");
 
-    noBtn.addEventListener("mouseenter", moveNo);
-    noBtn.addEventListener("touchstart", (e)=>{ e.preventDefault(); moveNo(); }, {passive:false});
+/* Inimioare animate */
+const canvas = document.getElementById("hearts");
+const ctx = canvas.getContext("2d");
+let W, H;
 
-    /* ========= YES flow ========= */
-    const yesBtn = document.getElementById("yesBtn");
-    const menu   = document.getElementById("menu");
-    const yay    = document.getElementById("yay");
-    const music  = document.getElementById("music");
-    const heroCover = document.getElementById("heroCover");
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
 
-    yesBtn.addEventListener("click", async () => {
-      // show cover + menu + yay
-      heroCover.classList.remove("hidden");
-      menu.classList.remove("hidden");
-      yay.classList.remove("hidden");
+function rand(min,max){ return Math.random()*(max-min)+min; }
 
-      // hide NO, lock YES
-      noBtn.classList.add("hidden");
-      yesBtn.disabled = true;
-      yesBtn.style.opacity = .85;
+const hearts = [];
+function spawnHeart(){
+  hearts.push({
+    x: rand(0,W),
+    y: H + 30,
+    s: rand(10, 22),
+    sp: rand(0.8, 2.0),
+    drift: rand(-0.6, 0.6),
+    a: rand(0.35, 0.9),
+    r: rand(0, Math.PI*2),
+    rs: rand(-0.03, 0.03)
+  });
+}
 
-      // boost hearts
-      heartsBoost = 1.8;
+function drawHeart(x,y,s,r,a){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(r);
+  ctx.globalAlpha = a;
 
-      // play music (allowed after click)
-      try { await music.play(); } catch(e) {}
-      // IMPORTANT: do NOT auto-open any section
-    });
+  ctx.beginPath();
+  ctx.moveTo(0, s*0.35);
+  ctx.bezierCurveTo(0, -s*0.15, -s*0.5, -s*0.15, -s*0.5, s*0.2);
+  ctx.bezierCurveTo(-s*0.5, s*0.55, 0, s*0.75, 0, s);
+  ctx.bezierCurveTo(0, s*0.75, s*0.5, s*0.55, s*0.5, s*0.2);
+  ctx.bezierCurveTo(s*0.5, -s*0.15, 0, -s*0.15, 0, s*0.35);
+  ctx.closePath();
 
-    /* ========= Menu navigation ========= */
-    const sections = ["msg","mem","gift"];
-    function showSection(id){
-      sections.forEach(s => document.getElementById(s).classList.add("hidden"));
-      document.getElementById(id).classList.remove("hidden");
-      document.getElementById(id).scrollIntoView({behavior:"smooth", block:"start"});
-    }
+  const g = ctx.createLinearGradient(-s, -s, s, s);
+  g.addColorStop(0, "#ff3b7a");
+  g.addColorStop(1, "#ff7aa6");
+  ctx.fillStyle = g;
+  ctx.fill();
 
-    menu.addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if(!btn) return;
-      const target = btn.getAttribute("data-target");
-      if(target) showSection(target);
-    });
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
 
-    /* ========= Gallery modal ========= */
-    const modal = document.getElementById("modal");
-    const modalImg = document.getElementById("modalImg");
+function tick(){
+  ctx.clearRect(0,0,W,H);
 
-    document.getElementById("gallery").addEventListener("click", (e)=>{
-      const img = e.target.closest("img");
-      if(!img) return;
-      modalImg.src = img.src;
-      modal.style.display = "flex";
-    });
-    modal.addEventListener("click", ()=>{ modal.style.display="none"; });
+  // spawn rate
+  for(let i=0;i<3;i++) spawnHeart();
 
-    /* ========= Animated hearts ========= */
-    const canvas = document.getElementById("hearts");
-    const ctx = canvas.getContext("2d");
-    let W, H;
+  for(let i=hearts.length-1;i>=0;i--){
+    const h = hearts[i];
+    h.y -= h.sp;
+    h.x += h.drift;
+    h.r += h.rs;
+    h.a -= 0.0025;
 
-    function resize(){
-      W = canvas.width  = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resize);
-    resize();
+    drawHeart(h.x, h.y, h.s, h.r, Math.max(h.a,0));
 
-    function rand(min, max){ return Math.random() * (max-min) + min; }
+    if(h.y < -40 || h.a <= 0) hearts.splice(i,1);
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
 
-    const hearts = [];
-    let heartsBoost = 1.0;
-
-    function spawnHeart(){
-      hearts.push({
-        x: rand(0, W),
-        y: H + 30,
-        size: rand(10, 22),
-        speed: rand(0.8, 2.2) * heartsBoost,
-        drift: rand(-0.6, 0.6),
-        alpha: rand(0.35, 0.9),
-        rot: rand(0, Math.PI*2),
-        rotSp: rand(-0.03, 0.03)
-      });
-    }
-
-    function drawHeart(x, y, s, rot, a){
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.globalAlpha = a;
-
-      ctx.beginPath();
-      ctx.moveTo(0, s*0.35);
-      ctx.bezierCurveTo(0, -s*0.15, -s*0.5, -s*0.15, -s*0.5, s*0.2);
-      ctx.bezierCurveTo(-s*0.5, s*0.55, 0, s*0.75, 0, s);
-      ctx.bezierCurveTo(0, s*0.75, s*0.5, s*0.55, s*0.5, s*0.2);
-      ctx.bezierCurveTo(s*0.5, -s*0.15, 0, -s*0.15, 0, s*0.35);
-      ctx.closePath();
-
-      const g = ctx.createLinearGradient(-s, -s, s, s);
-      g.addColorStop(0, "#ff3b7a");
-      g.addColorStop(1, "#ff7aa6");
-      ctx.fillStyle = g;
-      ctx.fill();
-
-      ctx.restore();
-      ctx.globalAlpha = 1;
-    }
-
-    function tick(){
-      ctx.clearRect(0,0,W,H);
-
-      const spawnCount = Math.floor(3 * heartsBoost);
-      for(let i=0;i<spawnCount;i++) spawnHeart();
-
-      for(let i=hearts.length-1;i>=0;i--){
-        const h = hearts[i];
-        h.y -= h.speed;
-        h.x += h.drift;
-        h.rot += h.rotSp;
-        h.alpha -= 0.0025;
-
-        drawHeart(h.x, h.y, h.size, h.rot, Math.max(h.alpha,0));
-
-        if(h.y < -40 || h.alpha <= 0) hearts.splice(i,1);
-      }
-
-      requestAnimationFrame(tick);
-    }
-    tick();
-  </script>
 </body>
 </html>
